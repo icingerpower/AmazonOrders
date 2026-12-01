@@ -419,6 +419,8 @@ void TableInventoryRecommendation::importCsvRecommendation(
         int posRecoUnits = dataRode->header.pos({"Recommended ship-in quantity", "Recommended replenishment qty"});
         int posRecoShipDate = dataRode->header.pos({"Recommended ship-in date", "Recommended ship date"});
         int posPrice = dataRode->header.pos({"your-price", "Price"});
+        const QDate today = QDate::currentDate();
+        const QDate threeMonthsFromToday = today.addMonths(3);
         int nRows = 0;
         QList<QVariantList> listOfVariantList;
         for (const auto &elements : dataRode->lines)
@@ -440,9 +442,14 @@ void TableInventoryRecommendation::importCsvRecommendation(
                 recoShipDate = QDate::fromString(
                     elements[posRecoShipDate], "yyyy-MM-dd");
             }
+            if (totalDays >= 120 && recoShipDate.isValid()
+                && recoShipDate > threeMonthsFromToday)
+            {
+                continue;
+            }
             double price = elements[posPrice].toDouble();
             int correctedReco = recoUnits;
-            int daysToShip = QDate::currentDate().daysTo(recoShipDate);
+            int daysToShip = today.daysTo(recoShipDate);
             if (correctedReco > 1)
             {
                 if (unitsAvailable == 0)
@@ -477,9 +484,12 @@ void TableInventoryRecommendation::importCsvRecommendation(
                 ++nRows;
             }
         }
-        beginInsertRows(QModelIndex{}, 0, listOfVariantList.size() - 1);
-        m_listOfVariantList = std::move(listOfVariantList);
-        endInsertRows();
+        if (!listOfVariantList.isEmpty())
+        {
+            beginInsertRows(QModelIndex{}, 0, listOfVariantList.size() - 1);
+            m_listOfVariantList = std::move(listOfVariantList);
+            endInsertRows();
+        }
     }
 
     QFile file{filePath};

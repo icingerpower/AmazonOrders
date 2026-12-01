@@ -14,6 +14,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
+# QXlsx exports a dependency on Qt6::GuiPrivate.
+if(QT_VERSION_MAJOR EQUAL 6 AND NOT TARGET Qt6::GuiPrivate)
+    find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
+endif()
+
 # Compile and install QXlsx
 #sudo apt-get install libxkbcommon-dev
 #git clone https://github.com/QtExcel/QXlsx.git
